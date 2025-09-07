@@ -11,6 +11,9 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { Product, ProductDocument } from '../product/schemas/product.schema';
 import { User, UserDocument } from 'src/auth/schemas/user.schema';
+import { NotificationsGateway } from 'src/notifications/notifications.gateway';
+import { NotificationsService } from 'src/notifications/notifications.service';
+import { NotificationType } from 'src/notifications/schemas/notifications.schema';
 
 interface ProductVariant {
   color: string;
@@ -24,6 +27,8 @@ export class OrderService {
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
     @InjectModel(Product.name) private productModel: Model<ProductDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    private readonly notificationsService: NotificationsService,
+    private readonly notificationsGateway: NotificationsGateway,
   ) {}
 
   async create(dto: CreateOrderDto, userId: string): Promise<Order> {
@@ -125,6 +130,27 @@ export class OrderService {
       await user.save({ session });
 
       await session.commitTransaction();
+
+      // persist notification in DB
+      const notification = await this.notificationsService.create({
+        type: NotificationType.ORDER_CREATED,
+        title: 'New order placed',
+        message: `${user.name ?? 'Customer'} placed an order of $${totalAmount.toFixed(2)}`,
+        recipient: null, // or specific admin user id if you target a recipient
+        orderId: order._id,
+      });
+
+      // broadcast to live clients
+      this.notificationsGateway.broadcastNewNotification({
+        id: notification._id.toString(),
+        type: notification.type,
+        title: notification.title,
+        message: notification.message,
+        orderId: order._id.toString(),
+        createdAt: notification.createdAt,
+        read: notification.read,
+      });
+
       return order;
     } catch (err) {
       await session.abortTransaction();
@@ -149,6 +175,7 @@ export class OrderService {
       .populate('user', 'name email')
       .populate('items.product', 'name price');
     if (!order) throw new NotFoundException('Order not found');
+
     return order;
   }
 

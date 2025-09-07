@@ -21,7 +21,7 @@ export class ProductReviewController {
 
   @Post()
   create(@Body() dto: CreateProductReviewDto, @Req() req: any) {
-    return this.reviewService.create(dto, req.user.userId);
+    return this.reviewService.create(dto, req.user._id);
   }
 
   @Get('product/:productId')

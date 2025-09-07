@@ -5,6 +5,7 @@ import { OrderService } from "./order.service";
 import { OrderController } from "./order.controller";
 import { Product, ProductSchema } from "../product/schemas/product.schema";
 import { User, UserSchema } from "src/auth/schemas/user.schema";
+import { NotificationsModule } from "src/notifications/notifications.module";
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { User, UserSchema } from "src/auth/schemas/user.schema";
       { name: Product.name, schema: ProductSchema },
       { name: User.name, schema: UserSchema },
     ]),
+    NotificationsModule, 
   ],
   controllers: [OrderController],
   providers: [OrderService],

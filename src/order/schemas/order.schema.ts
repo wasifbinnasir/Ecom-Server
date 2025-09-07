@@ -3,7 +3,8 @@ import { Document, Types } from "mongoose";
 import { User } from "../../auth/schemas/user.schema";
 import { Product } from "../../product/schemas/product.schema";
 
-export type OrderDocument = Order & Document;
+export type OrderDocument = Order & Document & { _id: Types.ObjectId };
+
 
 export enum OrderStatus {
   PENDING = "pending",

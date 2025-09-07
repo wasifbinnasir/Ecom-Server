@@ -23,7 +23,7 @@ export class ProductReviewService {
 
     const review = new this.reviewModel({
       product: dto.product,
-      user: userId,
+       user: new Types.ObjectId(userId),
       rating: dto.rating,
       comment: dto.comment,
     });

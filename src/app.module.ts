@@ -7,6 +7,7 @@ import { OrderModule } from './order/order.module';
 import { UserModule } from './user/user.module';
 import { ProductReviewModule } from './product-review/product-review.module';
 import { MailModule } from './mail/mail.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 console.log('AppModule loaded');
 
@@ -22,6 +23,7 @@ console.log('AppModule loaded');
     UserModule,
     ProductReviewModule,
     MailModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}
